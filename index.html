@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Sportnap választó</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
+    h1 { margin-bottom: 30px; }
+    .sports { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; }
+    .sport-icon { cursor: pointer; font-size: 50px; border: 3px solid transparent; border-radius: 10px; padding: 10px; transition: all 0.3s; }
+    .sport-icon:hover { border-color: gray; background: #f0f0f0; }
+    canvas { max-width: 600px; margin: auto; }
+    button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Sportnap - Válassz egy sportágat!</h1>
+  <div class="sports">
+    <div class="sport-icon" onclick="selectSport('Foci')" id="Foci">⚽</div>
+    <div class="sport-icon" onclick="selectSport('Kerékpár')" id="Kerékpár">🚴</div>
+    <div class="sport-icon" onclick="selectSport('Futás')" id="Futás">🏃</div>
+    <div class="sport-icon" onclick="selectSport('Tenisz')" id="Tenisz">🎾</div>
+  </div>
+
+  <canvas id="chart"></canvas>
+  <button onclick="exportToExcel()">Mentés Excel fájlba</button>
+
+  <script>
+    const sportCounts = {
+      'Foci': 0,
+      'Kerékpár': 0,
+      'Futás': 0,
+      'Tenisz': 0
+    };
+
+    let chart;
+
+    function selectSport(sport) {
+      sportCounts[sport]++;
+      updateChart();
+    }
+
+    function updateChart() {
+      const ctx = document.getElementById('chart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(sportCounts),
+          datasets: [{
+            label: 'Jelentkezők száma',
+            data: Object.values(sportCounts),
+            backgroundColor: ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0']
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, precision: 0 }
+          }
+        }
+      });
+    }
+
+    function exportToExcel() {
+      const data = [
+        ['Sportág', 'Jelentkezők száma'],
+        ...Object.entries(sportCounts)
+      ];
+      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sportnap');
+      XLSX.writeFile(workbook, 'sportnap_eredmenyek.xlsx');
+    }
+  </script>
+</body>
+</html>
